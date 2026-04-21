@@ -1,0 +1,12 @@
+﻿[
+  {
+    "id": 1,
+    "question": "Який газ основний?",
+    "answers": [
+      {"text": "Метан", "correct": true},
+      {"text": "Етан", "correct": false},
+      {"text": "Азот", "correct": true},
+      {"text": "Пропан", "correct": false}
+    ]
+  }
+]

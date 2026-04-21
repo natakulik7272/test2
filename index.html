@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Тестування персоналу</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f4f6f8;
+  margin: 0;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+h2 {
+  margin-bottom: 10px;
+}
+
+.question {
+  margin-bottom: 25px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.answers label {
+  display: block;
+  padding: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.answers label:hover {
+  background: #eee;
+}
+
+.correct {
+  background: #c8f7c5 !important;
+}
+
+.wrong {
+  background: #f7c5c5 !important;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.progress {
+  height: 10px;
+  background: #ddd;
+  border-radius: 5px;
+  margin-bottom: 20px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #007bff;
+  width: 0%;
+  border-radius: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <h2>Тест</h2>
+  <div class="progress"><div class="progress-bar" id="progress"></div></div>
+  <div id="quiz"></div>
+  <button onclick="checkAnswers()">Перевірити</button>
+</div>
+
+<script src="questions.js"></script>
+
+<script>
+let questions = [];
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function init() {
+  questions = shuffle([...QUESTIONS]);
+  render();
+}
+
+function render() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    const answers = shuffle([...q.answers]).slice(0, 4);
+
+    div.innerHTML = `<b>${i + 1}. ${q.question}</b><div class="answers"></div>`;
+
+    const ansDiv = div.querySelector(".answers");
+
+    answers.forEach(a => {
+      const label = document.createElement("label");
+
+      label.innerHTML = `
+        <input type="checkbox" data-correct="${a.correct}">
+        ${a.text}
+      `;
+
+      ansDiv.appendChild(label);
+    });
+
+    quiz.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll("input").length;
+  const checked = document.querySelectorAll("input:checked").length;
+  const percent = (checked / total) * 100;
+  document.getElementById("progress").style.width = percent + "%";
+}
+
+document.addEventListener("change", updateProgress);
+
+function checkAnswers() {
+  let correctCount = 0;
+
+  document.querySelectorAll(".question").forEach(q => {
+    let inputs = q.querySelectorAll("input");
+    let correct = true;
+
+    inputs.forEach(input => {
+      const isCorrect = input.dataset.correct === "true";
+
+      if (input.checked !== isCorrect) {
+        correct = false;
+      }
+
+      if (isCorrect) {
+        input.parentElement.classList.add("correct");
+      } else if (input.checked) {
+        input.parentElement.classList.add("wrong");
+      }
+    });
+
+    if (correct) correctCount++;
+  });
+
+  alert(`Результат: ${correctCount} / ${questions.length}`);
+}
+
+init();
+</script>
+
+</body>
+</html>
